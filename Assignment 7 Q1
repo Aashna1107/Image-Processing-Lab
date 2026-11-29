@@ -3,23 +3,17 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Apply Laplacian filter
 laplacian = cv2.Laplacian(img, cv2.CV_64F)
 
-# Sharpen image
 sharpened = img.astype(np.float64) - laplacian
 
-# Convert into uint8
 sharpened = np.clip(sharpened, 0, 255).astype(np.uint8)
 
-# Display images
 plt.figure(figsize=(10,5))
 
 plt.subplot(1,2,1)
