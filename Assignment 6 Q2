@@ -1,0 +1,65 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+# Upload image
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+# Read grayscale image
+img = cv2.imread(filename, 0)
+
+# Input filter size
+size = int(input("Enter filter size (odd number >= 3): "))
+
+# Input padding method
+print("1. Zero Padding")
+print("2. Replication Padding")
+print("3. Reflection Padding")
+
+choice = int(input("Enter padding choice: "))
+
+if size >= 3 and size % 2 == 1 and choice in [1, 2, 3]:
+
+    # Create weighted kernel
+    center = size // 2
+    kernel = np.zeros((size, size), dtype=np.float32)
+
+    for i in range(size):
+        for j in range(size):
+            x = i - center
+            y = j - center
+            kernel[i, j] = max(abs(x), abs(y))
+
+    # Normalize kernel
+    kernel = kernel / np.sum(kernel)
+
+    # Select padding
+    if choice == 1:
+        padding = cv2.BORDER_CONSTANT
+    elif choice == 2:
+        padding = cv2.BORDER_REPLICATE
+    else:
+        padding = cv2.BORDER_REFLECT
+
+    # Apply weighted filter
+    result = cv2.filter2D(img, -1, kernel, borderType=padding)
+
+    # Display images
+    plt.figure(figsize=(10,5))
+
+    plt.subplot(1,2,1)
+    plt.imshow(img, cmap='gray')
+    plt.title("Original Image")
+    plt.axis('off')
+
+    plt.subplot(1,2,2)
+    plt.imshow(result, cmap='gray')
+    plt.title("Weighted Filter Image")
+    plt.axis('off')
+
+    plt.show()
+
+else:
+    print("Invalid input! Use odd filter size >= 3 and valid padding choice.")
