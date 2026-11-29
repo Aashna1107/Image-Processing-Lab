@@ -3,24 +3,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Log transformation (c = 1)
 c = 1
 log_img = c * np.log1p(img.astype(np.float32))
 
-# Normalize values between 0 and 255
 log_img = cv2.normalize(log_img, None, 0, 255, cv2.NORM_MINMAX)
 
-# Convert to uint8
 log_img = log_img.astype(np.uint8)
 
-# Display images
 plt.figure(figsize=(10,5))
 
 plt.subplot(1,2,1)
