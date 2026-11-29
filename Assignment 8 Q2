@@ -1,0 +1,41 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+img = cv2.imread(filename, 0)
+img = img.astype(np.float32)
+
+mean = 0
+sigma = 25
+
+gaussian_noise = np.random.normal(mean, sigma, img.shape)
+noisy1 = np.clip(img + gaussian_noise, 0, 255).astype(np.uint8)
+
+inbuilt_noise = np.random.normal(mean, sigma, img.shape)
+noisy2 = np.clip(img + inbuilt_noise, 0, 255).astype(np.uint8)
+
+plt.figure(figsize=(12,8))
+
+plt.subplot(2,2,1)
+plt.imshow(noisy1, cmap='gray')
+plt.title("Generated Gaussian Noise")
+plt.axis('off')
+
+plt.subplot(2,2,2)
+plt.imshow(noisy2, cmap='gray')
+plt.title("Inbuilt Gaussian Noise")
+plt.axis('off')
+
+plt.subplot(2,2,3)
+plt.hist(gaussian_noise.ravel(), bins=50)
+plt.title("Gaussian Noise Histogram")
+
+plt.subplot(2,2,4)
+plt.hist(inbuilt_noise.ravel(), bins=50)
+plt.title("Inbuilt Noise Histogram")
+
+plt.show()
