@@ -1,0 +1,96 @@
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+img = cv2.imread(filename, 0)
+
+initial_size = int(input("Enter initial window size (odd number): "))
+smax = int(input("Enter maximum window size Smax (odd number): "))
+
+if initial_size < 3 or smax < initial_size or initial_size % 2 == 0 or smax % 2 == 0:
+    raise ValueError("Enter odd window sizes, with Smax >= initial size and initial size >= 3")
+
+noisy = img.astype(np.float32) + np.random.normal(0, 30, img.shape)
+noisy = np.clip(noisy, 0, 255).astype(np.uint8)
+
+median_img = cv2.medianBlur(noisy, initial_size)
+
+def adaptive_median(image, initial_size, smax):
+    padded = np.pad(image, smax // 2, mode='edge')
+    result = np.zeros(image.shape, dtype=np.uint8)
+
+    for i in range(image.shape[0]):
+        for j in range(image.shape[1]):
+            size = initial_size
+            pixel = padded[i + smax // 2, j + smax // 2]
+
+            while size <= smax:
+                offset = size // 2
+                window = padded[
+                    i + smax // 2 - offset:i + smax // 2 + offset + 1,
+                    j + smax // 2 - offset:j + smax // 2 + offset + 1
+                ]
+
+                zmin = np.min(window)
+                zmax = np.max(window)
+                zmed = np.median(window)
+
+                if zmin < zmed < zmax:
+                    if zmin < pixel < zmax:
+                        result[i, j] = pixel
+                    else:
+                        result[i, j] = zmed
+                    break
+                else:
+                    size += 2
+
+            if size > smax:
+                result[i, j] = zmed
+
+    return result
+
+adaptive_img = adaptive_median(noisy, initial_size, smax)
+
+def calculate_psnr(original, filtered):
+    mse = np.mean((original.astype(np.float32) - filtered.astype(np.float32)) ** 2)
+
+    if mse == 0:
+        return float('inf')
+
+    return 10 * np.log10((255 ** 2) / mse)
+
+median_psnr = calculate_psnr(img, median_img)
+adaptive_psnr = calculate_psnr(img, adaptive_img)
+
+print("Median Filter PSNR:", median_psnr, "dB")
+print("Adaptive Median Filter PSNR:", adaptive_psnr, "dB")
+
+plt.figure(figsize=(12, 8))
+
+plt.subplot(2, 2, 1)
+plt.imshow(img, cmap='gray')
+plt.title("Original Image")
+plt.axis('off')
+
+plt.subplot(2, 2, 2)
+plt.imshow(noisy, cmap='gray')
+plt.title("Noisy Image")
+plt.axis('off')
+
+plt.subplot(2, 2, 3)
+plt.imshow(median_img, cmap='gray')
+plt.title("Median Filter")
+plt.axis('off')
+
+plt.subplot(2, 2, 4)
+plt.imshow(adaptive_img, cmap='gray')
+plt.title("Adaptive Median Filter")
+plt.axis('off')
+
+plt.tight_layout()
+plt.show()
