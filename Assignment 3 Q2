@@ -1,0 +1,39 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+# Upload image
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+# Read grayscale image
+img = cv2.imread(filename, 0)
+
+# Convert into binary image
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+# Input border width and color
+width = int(input("Enter border width in pixels: "))
+color = int(input("Enter border color (0 for black / 255 for white): "))
+
+# Add border
+bordered = cv2.copyMakeBorder(
+    binary, width, width, width, width,
+    cv2.BORDER_CONSTANT, value=color
+)
+
+# Display images
+plt.figure(figsize=(10,5))
+
+plt.subplot(1,2,1)
+plt.imshow(binary, cmap='gray')
+plt.title("Original Binary Image")
+plt.axis('off')
+
+plt.subplot(1,2,2)
+plt.imshow(bordered, cmap='gray')
+plt.title("Binary Image with Border")
+plt.axis('off')
+
+plt.show()
