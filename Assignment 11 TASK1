@@ -1,0 +1,103 @@
+
+import numpy as np
+import tensorflow as tf
+from scipy.signal import convolve2d
+
+matrix = np.random.randint(0, 10, (3, 3)).astype(float)
+
+kernel = np.array([
+    [1, 0, -1],
+    [1, 0, -1],
+    [1, 0, -1]
+])
+
+print("Original Matrix:")
+print(matrix)
+
+padded = np.pad(matrix, 1, mode='constant')
+
+print("\nPadded Matrix:")
+print(padded)
+
+convolution = convolve2d(padded, kernel, mode='valid')
+
+print("\nConvolution:")
+print(convolution)
+
+relu = np.maximum(0, convolution)
+sigmoid = 1 / (1 + np.exp(-convolution))
+
+print("\nReLU:")
+print(relu)
+
+print("\nSigmoid:")
+print(sigmoid)
+
+max_pool = np.zeros((2, 2))
+min_pool = np.zeros((2, 2))
+
+for i in range(2):
+    for j in range(2):
+        window = convolution[i:i+2, j:j+2]
+        max_pool[i, j] = np.max(window)
+        min_pool[i, j] = np.min(window)
+
+print("\nMax Pooling:")
+print(max_pool)
+
+print("\nMin Pooling:")
+print(min_pool)
+
+global_avg = np.mean(convolution)
+
+print("\nGlobal Average Pooling:")
+print(global_avg)
+
+flattened = convolution.flatten()
+
+print("\nFlattening:")
+print(flattened)
+
+dense = tf.keras.layers.Dense(4)
+dense_output = dense(tf.constant(flattened.reshape(1, -1), dtype=tf.float32))
+
+print("\nFully Connected Layer:")
+print(dense_output.numpy())
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(3, 3, 1)),
+    tf.keras.layers.Conv2D(4, (3, 3), padding='same'),
+    tf.keras.layers.BatchNormalization(),
+    tf.keras.layers.ReLU(),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(8, activation='relu'),
+    tf.keras.layers.Dropout(0.5),
+    tf.keras.layers.Dense(2, activation='softmax')
+])
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+dummy_X = np.random.rand(20, 3, 3, 1).astype(np.float32)
+dummy_y = np.random.randint(0, 2, 20)
+
+early_stop = tf.keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=2,
+    restore_best_weights=True
+)
+
+model.fit(
+    dummy_X,
+    dummy_y,
+    validation_split=0.2,
+    epochs=10,
+    callbacks=[early_stop],
+    verbose=1
+)
+
+print("\nCNN Model Summary:")
+model.summary()
