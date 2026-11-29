@@ -3,17 +3,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Input filter size
 size = int(input("Enter filter size (odd number): "))
 
-# Input padding method
 print("1. Zero Padding")
 print("2. Replication Padding")
 print("3. Reflection Padding")
@@ -22,10 +18,8 @@ choice = int(input("Enter padding choice: "))
 
 if size > 0 and size % 2 == 1 and choice in [1, 2, 3]:
 
-    # Create averaging kernel
     kernel = np.ones((size, size), np.float32) / (size * size)
 
-    # Select padding
     if choice == 1:
         padding = cv2.BORDER_CONSTANT
     elif choice == 2:
@@ -33,10 +27,8 @@ if size > 0 and size % 2 == 1 and choice in [1, 2, 3]:
     else:
         padding = cv2.BORDER_REFLECT
 
-    # Apply averaging filter
     result = cv2.filter2D(img, -1, kernel, borderType=padding)
 
-    # Display images
     plt.figure(figsize=(10,5))
 
     plt.subplot(1,2,1)
