@@ -3,27 +3,20 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Apply Gaussian blur (5x5, sigma=3)
 blurred = cv2.GaussianBlur(img, (5,5), 3)
 
-# Calculate mask
 mask = img.astype(np.float32) - blurred.astype(np.float32)
 
-# Apply unsharp masking
 k = 1
 sharpened = img.astype(np.float32) + k * mask
 
-# Convert into uint8
 sharpened = np.clip(sharpened, 0, 255).astype(np.uint8)
 
-# Display images
 plt.figure(figsize=(12,5))
 
 plt.subplot(1,3,1)
