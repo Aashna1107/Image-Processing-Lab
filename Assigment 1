@@ -4,22 +4,17 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Upload image
 from google.colab import files
 uploaded = files.upload()
 
-# Read image in grayscale
 filename = list(uploaded.keys())[0]
 img = cv2.imread(filename, 0)
 
-# Calculate mean intensity
 threshold = np.mean(img)
 print("Mean Threshold Value:", threshold)
 
-# Convert grayscale image to binary
 _, binary = cv2.threshold(img, threshold, 255, cv2.THRESH_BINARY)
 
-# Display images
 plt.figure(figsize=(10,5))
 
 plt.subplot(1,2,1)
@@ -40,21 +35,16 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Upload image
 from google.colab import files
 uploaded = files.upload()
 
-# Read image in grayscale
 filename = list(uploaded.keys())[0]
 img = cv2.imread(filename, 0)
 
-# Input threshold value
 threshold = int(input("Enter threshold value (0-255): "))
 
-# Convert grayscale image to binary
 _, binary = cv2.threshold(img, threshold, 255, cv2.THRESH_BINARY)
 
-# Display images
 plt.figure(figsize=(10,5))
 
 plt.subplot(1,2,1)
