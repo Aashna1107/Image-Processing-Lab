@@ -1,0 +1,97 @@
+CASE 1:
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Upload image
+from google.colab import files
+uploaded = files.upload()
+
+# Read color image
+filename = list(uploaded.keys())[0]
+img = cv2.imread(filename)
+
+# Convert BGR to RGB
+img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+# Separate RGB planes
+R = img[:,:,0]
+G = img[:,:,1]
+B = img[:,:,2]
+
+# Calculate mean average
+gray = (R + G + B) / 3
+
+# Convert into uint8
+gray = gray.astype(np.uint8)
+
+# Display images
+plt.figure(figsize=(10,5))
+
+plt.subplot(1,2,1)
+plt.imshow(img)
+plt.title("Original RGB Image")
+plt.axis('off')
+
+plt.subplot(1,2,2)
+plt.imshow(gray, cmap='gray')
+plt.title("Grayscale Image")
+plt.axis('off')
+
+plt.show()
+
+CASE 2:
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Upload image
+from google.colab import files
+uploaded = files.upload()
+
+# Read color image
+filename = list(uploaded.keys())[0]
+img = cv2.imread(filename)
+
+# Convert BGR to RGB
+img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+# Separate RGB planes
+R = img[:,:,0]
+G = img[:,:,1]
+B = img[:,:,2]
+
+# Input weightages
+wr = float(input("Enter weightage of Red: "))
+wg = float(input("Enter weightage of Green: "))
+wb = float(input("Enter weightage of Blue: "))
+
+# Validate weightages
+if (0 <= wr <= 1 and 0 <= wg <= 1 and 0 <= wb <= 1
+    and abs(wr + wg + wb - 1) < 1e-6):
+
+    # Calculate weighted grayscale
+    gray = (wr * R + wg * G + wb * B)
+
+    # Convert into uint8
+    gray = gray.astype(np.uint8)
+
+    # Display images
+    plt.figure(figsize=(10,5))
+
+    plt.subplot(1,2,1)
+    plt.imshow(img)
+    plt.title("Original RGB Image")
+    plt.axis('off')
+
+    plt.subplot(1,2,2)
+    plt.imshow(gray, cmap='gray')
+    plt.title("Grayscale Image")
+    plt.axis('off')
+
+    plt.show()
+
+else:
+    print("Invalid weightages! Enter values between 0 and 1 whose sum is 1.")
