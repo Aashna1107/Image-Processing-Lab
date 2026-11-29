@@ -3,25 +3,19 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Input gamma value
 gamma = float(input("Enter gamma value: "))
 
-# Power law transformation (c = 1)
 c = 1
 normalized = img / 255.0
 power_img = c * np.power(normalized, gamma)
 
-# Convert values back to 0-255
 power_img = np.uint8(power_img * 255)
 
-# Display images
 plt.figure(figsize=(10,5))
 
 plt.subplot(1,2,1)
