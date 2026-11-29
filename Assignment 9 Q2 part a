@@ -1,0 +1,42 @@
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import wiener
+from google.colab import files
+
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+img = cv2.imread(filename, 0)
+img = img.astype(np.float32) / 255.0
+
+gaussian = img + np.random.normal(0, 0.08, img.shape)
+gaussian = np.clip(gaussian, 0, 1)
+
+speckle = img + img * np.random.normal(0, 0.2, img.shape)
+speckle = np.clip(speckle, 0, 1)
+
+for noise_name, noisy in [("Gaussian Noise", gaussian), ("Speckle Noise", speckle)]:
+    for size in [3, 5]:
+        filtered = wiener(noisy, (size, size))
+        filtered = np.clip(filtered, 0, 1)
+
+        plt.figure(figsize=(12, 4))
+
+        plt.subplot(1, 3, 1)
+        plt.imshow(img, cmap='gray')
+        plt.title("Original Image")
+        plt.axis('off')
+
+        plt.subplot(1, 3, 2)
+        plt.imshow(noisy, cmap='gray')
+        plt.title(noise_name)
+        plt.axis('off')
+
+        plt.subplot(1, 3, 3)
+        plt.imshow(filtered, cmap='gray')
+        plt.title("Wiener Filter " + str(size) + "x" + str(size))
+        plt.axis('off')
+
+        plt.show()
