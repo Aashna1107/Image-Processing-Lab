@@ -3,37 +3,27 @@ import numpy as np
 import matplotlib.pyplot as plt
 from google.colab import files
 
-# Upload image
 uploaded = files.upload()
 filename = list(uploaded.keys())[0]
 
-# Read grayscale image
 img = cv2.imread(filename, 0)
 
-# Input intensity range
 r1 = int(input("Enter input minimum intensity: "))
 r2 = int(input("Enter input maximum intensity: "))
 
-# Input desired output range
 s1 = int(input("Enter output minimum intensity: "))
 s2 = int(input("Enter output maximum intensity: "))
 
-# Validate input
 if (0 <= r1 < r2 <= 255 and 0 <= s1 <= s2 <= 255):
 
-    # Convert image to float
     result = img.astype(np.float32)
 
-    # Select pixels within input range
     mask = (img >= r1) & (img <= r2)
 
-    # Apply intensity level stretching
     result[mask] = s1 + ((img[mask] - r1) * (s2 - s1) / (r2 - r1))
 
-    # Convert to uint8
     result = np.uint8(result)
 
-    # Display images
     plt.figure(figsize=(10,5))
 
     plt.subplot(1,2,1)
